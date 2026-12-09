@@ -1,5 +1,7 @@
 # Automated LLM Red Teaming & Security Regression Framework
 
+[![Security Framework CI](https://github.com/KANDI-KANDI-ANAND/automated-llm-redteam-framework/actions/workflows/security-ci.yml/badge.svg)](https://github.com/KANDI-KANDI-ANAND/automated-llm-redteam-framework/actions/workflows/security-ci.yml)
+
 An AI security testing framework designed to evaluate LLM applications, RAG pipelines, and AI agents through controlled adversarial testing, security regression analysis, static security scanning, and dependency vulnerability assessment.
 
 The framework combines behavioral AI security evidence with traditional application security tools to generate structured, reviewable assessment reports.

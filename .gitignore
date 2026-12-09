@@ -47,3 +47,8 @@ ci-reports/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Editor backups
+*.bak
+*.orig
+*.swp
