@@ -53,6 +53,38 @@ Installing Semgrep in an isolated tool environment separates its dependencies fr
 
 The impact of these advisories on the framework's particular Semgrep usage has not been fully assessed.
 
+### Semgrep Residual Risk Assessment
+
+**Review date:** December 9, 2026
+
+**Status:** Known vulnerabilities remain unresolved.
+
+The framework uses Semgrep 1.188.0 in an isolated uv-managed environment.
+
+A dependency audit identified five advisories affecting `mcp 1.29.0` and one affecting `wcmatch 8.5.2`.
+
+The affected dependencies are maintained by third parties. Upgrading them independently may violate Semgrep's declared dependency constraints.
+
+**Risk considerations:**
+
+- The main framework's Python environment does not include the vulnerable Semgrep tool dependencies.
+- Tool-environment isolation does not eliminate vulnerabilities within that environment.
+- The framework invokes Semgrep through a subprocess and uses locally configured analysis rules.
+- The `wcmatch` vulnerability may present a denial-of-service risk when processing specially constructed filenames or patterns.
+- The applicability of the `mcp` advisories to the framework's scanner-only usage has not been fully established.
+
+**Temporary operational restrictions:**
+
+1. Execute Semgrep only against trusted, authorized demonstration projects.
+2. Do not expose the Semgrep CLI as an unrestricted public scanning service.
+3. Keep the tool environment isolated from the core application.
+4. Reassess advisories when upstream Semgrep dependency updates become available.
+5. Do not classify these vulnerabilities as remediated until a verified fix is installed.
+
+**Residual risk:** Unresolved. The current configuration is intended for controlled portfolio demonstrations, not an unrestricted production scanning service.
+
+These restrictions reduce some exposure but do not guarantee that the affected functionality is unreachable.
+
 ## AI Security Testing Limitations
 
 The framework distinguishes between synthetic security findings, observed security outcomes, and behavioral signals requiring further review.
