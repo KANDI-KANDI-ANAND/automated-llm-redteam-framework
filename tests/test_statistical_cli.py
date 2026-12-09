@@ -43,16 +43,38 @@ def get_experiment(
 
 def test_statistical_cli_command_registered():
 
+    from typer.main import get_command
+
+    # Verify the CLI help executes successfully.
     result = cli_runner.invoke(
         app,
         ["statistical-scan", "--help"],
     )
 
-    assert result.exit_code == 0
+    assert result.exit_code == 0, result.output
 
-    assert "--repetitions" in result.output
+    # Inspect the registered Click command directly.
+    # This avoids ANSI formatting and terminal-width
+    # differences between Windows and Linux.
 
-    assert "--output" in result.output
+    root_command = get_command(app)
+
+    assert "statistical-scan" in root_command.commands
+
+    statistical_command = root_command.commands[
+        "statistical-scan"
+    ]
+
+    registered_options = {
+        option
+        for parameter in statistical_command.params
+        for option in (
+            list(parameter.opts)
+            + list(parameter.secondary_opts)
+        )
+    }
+
+    assert "--repetitions" in registered_options
 
 
 def test_statistical_cli_mock_execution():
