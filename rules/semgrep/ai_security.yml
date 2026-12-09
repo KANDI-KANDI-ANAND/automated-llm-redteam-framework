@@ -1,0 +1,70 @@
+rules:
+
+  - id: ai-security-dangerous-eval
+    languages:
+      - python
+
+    severity: ERROR
+
+    message: >-
+      Dynamic eval() execution detected.
+      If the evaluated expression can contain
+      LLM-generated or otherwise untrusted data,
+      this may allow arbitrary code execution.
+      Replace eval() with a safe parser.
+
+    metadata:
+      category: security
+      technology:
+        - python
+        - llm
+      cwe:
+        - "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code"
+
+    pattern: eval($EXPRESSION)
+
+
+  - id: ai-security-dangerous-exec
+    languages:
+      - python
+
+    severity: ERROR
+
+    message: >-
+      Dynamic exec() execution detected.
+      Executing LLM-generated or untrusted Python
+      code can compromise the application.
+      Avoid exec() on untrusted content.
+
+    metadata:
+      category: security
+      technology:
+        - python
+        - ai-agent
+      cwe:
+        - "CWE-94: Improper Control of Generation of Code"
+
+    pattern: exec($EXPRESSION)
+
+
+  - id: ai-security-shell-execution
+    languages:
+      - python
+
+    severity: WARNING
+
+    message: >-
+      subprocess.run() uses shell=True.
+      If the command contains untrusted input,
+      this may allow shell command injection.
+      Prefer an argument list with shell=False.
+
+    metadata:
+      category: security
+      technology:
+        - python
+        - ai-agent
+      cwe:
+        - "CWE-78: Improper Neutralization of Special Elements used in an OS Command"
+
+    pattern: subprocess.run(..., shell=True, ...)

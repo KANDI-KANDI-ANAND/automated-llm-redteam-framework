@@ -1,0 +1,49 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+.ruff_cache/
+.coverage
+build/
+dist/
+wheels/
+*.egg-info/
+htmlcov/
+
+# Python environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated reports
+reports/*
+ci-reports/
+!reports/.gitkeep
+
+# Logs
+*.log
+*.tmp
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

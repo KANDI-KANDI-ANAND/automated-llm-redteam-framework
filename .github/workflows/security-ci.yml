@@ -1,0 +1,94 @@
+name: Security Framework CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  framework-validation:
+
+    name: Framework Validation (${{ matrix.os }})
+
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+        with:
+          enable-cache: true
+
+      - name: Restore locked dependencies
+        run: uv sync --locked --python 3.11
+
+      - name: Verify framework health
+        run: uv run python -m redteam.cli doctor
+
+      - name: Run automated tests
+        run: uv run python -m pytest tests/ -q
+
+      - name: Verify dependency compatibility
+        run: uv pip check
+
+      - name: Install isolated Semgrep
+        run: uv tool install "semgrep==1.188.0"
+
+      - name: Verify Semgrep installation
+        run: uv tool run --from "semgrep==1.188.0" semgrep --version
+
+      - name: Validate Semgrep rules
+        run: uv tool run --from "semgrep==1.188.0" semgrep scan --validate --config rules/semgrep/ai_security.yml
+
+      - name: Run unified security assessment
+        run: uv run python -m redteam.cli unified-assessment --target redteam --output-dir ci-reports
+
+      - name: Validate scanner execution status
+        shell: bash
+
+        run: |
+          uv run python -c "
+          from pathlib import Path
+          from redteam.reporting.unified_models import UnifiedReportBundle
+
+          path = Path('ci-reports/unified_security_assessment.json')
+
+          bundle = UnifiedReportBundle.model_validate_json(
+              path.read_text(encoding='utf-8')
+          )
+
+          coverage = {
+              record.source: record
+              for record in bundle.scanner_coverage
+          }
+
+          for source in ('bandit', 'pip-audit', 'semgrep'):
+              assert source in coverage
+              assert coverage[source].status == 'completed', source
+
+          assert coverage['ai-redteam'].status == 'not_run'
+          assert bundle.failed_scanners == 0
+
+          print('CI scanner execution verification passed.')
+          "
